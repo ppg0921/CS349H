@@ -13,24 +13,39 @@ class MNISTClassifier:
 
     def __init__(self):
         self.classifier = HDItemMem()
-        raise Exception("initialize other stuff here")
+        # atomic hypervectors for the two pixel colors
+        self.colors = HDCodebook("colors")
+        self.colors.add(0)
+        self.colors.add(1)
+        # atomic location hypervector, permuted by i*MAX+j to get each coordinate (cached)
+        self.location = HDC.rand_vec()
+        self.coords = {}
+        for i, j in itertools.product(range(MAX), range(MAX)):
+            self.coords[(i, j)] = HDC.permute(self.location, i * MAX + j)
 
     def encode_coord(self, i, j):
-        raise Exception("encode a coordinate in the image as a hypervector")
+        # permute the location hypervector by the position of the pixel (i*n+j) to get a unique hypervector for each pixel in the image
+        return self.coords[(i, j)]
 
     def encode_pixel(self, i, j, v):
-        raise Exception("encode a pixel in the image as a hypervector")
+        # bind the coordinate with the color: P(i,j) = C(i,j) xor color
+        return HDC.bind(self.encode_coord(i, j), self.colors.get(v))
 
     def encode_image(self, image):
+        pixel_hvs = []
         for i, j in itertools.product(range(MAX), range(MAX)):
             v = image.getpixel((i, j))
-            print("TODO: do something with encoded pixel value")
-            self.encode_pixel(i, j, v)
-
-        raise Exception("return hypervector encoding of image")
+            # map to {0, 1}
+            v = 1 if v > 0 else 0
+            pixel_hvs.append(self.encode_pixel(i, j, v))
+        # bundle the pixels
+        return HDC.bundle(pixel_hvs)
 
     def decode_pixel(self, image_hypervec, i, j):
-        raise Exception("retrieve the value of the pixel at coordinate i,j in the image hypervector")
+        # unbind the coordinate (C(i,j) xor image ~= color) and pick the closer color
+        color_hv = HDC.bind(image_hypervec, self.encode_coord(i, j))
+        v = self.colors.wta(color_hv)
+        return 255 if v == 1 else 0
 
     def decode_image(self, image_hypervec):
         im = PIL.Image.new(mode="1", size=(MAX, MAX))
@@ -40,21 +55,39 @@ class MNISTClassifier:
         return im
 
     def train(self, train_data):
+        # bundle the input hypervectors corresponding to each number
+        # collect all images of a label first, then bundle them at once
+        label_hvs = {}
         for image, label in tqdm.tqdm(list(train_data)):
-            raise Exception("do something with the image, label pair from the dataset")
+            label_hvs.setdefault(label, []).append(self.encode_image(image))
+        for label, hvs in label_hvs.items():
+            self.classifier.add(label, HDC.bundle(hvs))
 
     def classify(self, image):
-        raise Exception("classify an image using your classifier and return the label and distance")
+        image_hv = self.encode_image(image)
+        label = self.classifier.wta(image_hv)
+        dist = HDC.dist(image_hv, self.classifier.get(label))
         return label, dist
 
     def build_gen_model(self, train_data):
         self.gen_model = {}
+        # use average instead of bundling
+        # store the averaged hypervector for each label into the self.gen_model dict
+        label_hvs = {}
         for image, label in tqdm.tqdm(list(train_data)):
-            raise Exception("build generative model")
+            label_hvs.setdefault(label, []).append(self.encode_image(image))
+        for label, hvs in label_hvs.items():
+            # probability that each bit is 1 among the images with this label
+            self.gen_model[label] = np.mean(hvs, axis=0)
 
     def generate(self, cat, trials=10):
         gen_hv = self.gen_model[cat]
-        raise Exception("generate random image with label <cat> using generative model. Average over <trials> trials.")
+        # sample <trials> binary HVs from the probability vector (bit is 1 with probability gen_hv),
+        # bundle them to average, then decode the result into an image
+        samples = []
+        for _ in range(trials):
+            samples.append((np.random.random(len(gen_hv)) < gen_hv).astype(np.uint8))
+        return self.decode_image(HDC.bundle(samples))
 
 
 def initialize(N=1000):
@@ -94,6 +127,33 @@ def test_classifier():
         pbar.set_description("accuracy=%f" % (float(correct)/count))
 
     print("ACCURACY: %f" % (float(correct)/count))
+
+def evaluate(classifier, test_data):
+    correct = 0
+    for image, category in test_data:
+        cat, dist = classifier.classify(image)
+        if cat == category:
+            correct += 1
+    return float(correct) / len(test_data)
+
+
+def test_size_sweep(sizes=(10000, 5000, 3000, 2000, 1500, 1000, 800, 500), runs=10):
+    # accuracy varies a lot between runs, so average over <runs> runs for each size
+    # each run uses a new random train/test split and new atomic hypervectors
+    results = {}
+    for size in sizes:
+        accs = []
+        for _ in tqdm.tqdm(range(runs), desc="SIZE=%d" % size):
+            train_data, test_data, _ = initialize(2000)
+            HDC.SIZE = size
+            classifier = MNISTClassifier()
+            classifier.train(train_data)
+            accs.append(evaluate(classifier, test_data))
+        results[size] = (np.mean(accs), np.std(accs))
+        print("SIZE=%d: accuracy = %.4f +/- %.4f" % (size, results[size][0], results[size][1]))
+    HDC.SIZE = 10000
+    return results
+
 
 def test_generative_model():
     train_data, test_data, classifier = initialize(1000)

@@ -11,31 +11,38 @@ class HDC:
 
     @classmethod
     def rand_vec(cls):
-        raise Exception("generate atomic hypervector with size HDC.SIZE")
+        return np.random.randint(0, 2, size=cls.SIZE, dtype=np.uint8)
 
     @classmethod
     def dist(cls, x1, x2):
-        raise Exception("Hamming distance between hypervectors")
+        return np.count_nonzero(np.bitwise_xor(x1, x2)) / cls.SIZE
 
     @classmethod
     def bind(cls, x1, x2):
-        raise Exception("bind two hypervectors together")
+        return np.bitwise_xor(x1, x2)
 
     @classmethod
     def bind_all(cls, xs):
-        raise Exception("convenience function. bind together a list of hypervectors")
+        return np.bitwise_xor.reduce(np.asarray(xs), axis=0)
 
     @classmethod
     def bundle(cls, xs):
-        raise Exception("bundle together xs, a list of hypervectors")
+        xs = np.asarray(xs)
+        n = xs.shape[0]
+        twice_ones = 2 * np.sum(xs, axis=0, dtype=np.int64)
+        result = (twice_ones > n).astype(np.uint8)
+        ties = twice_ones == n
+        result[ties] = np.random.randint(0, 2, size=np.count_nonzero(ties), dtype=np.uint8)
+        return result
 
     @classmethod
     def permute(cls, x, i):
-        raise Exception("permute x by i, where i can be positive or negative")
+        return np.roll(x, i)
 
     @classmethod
     def apply_bit_flips(cls, x, p=0.0):
-        raise Exception("return a corrupted hypervector, given a per-bit bit flip probability p")
+        flips = (np.random.random(len(x)) < p).astype(np.uint8)
+        return np.bitwise_xor(x, flips)
 
 
 class HDItemMem:
@@ -57,7 +64,12 @@ class HDItemMem:
         return key in self.item_mem
 
     def distance(self, query):
-        raise Exception("compute hamming distance between query vector and each row in item memory. Introduce bit flips if the bit flip probability is nonzero")
+        dists = []
+        for hv in self.all_hvs():
+            if self.ber > 0.0:
+                hv = HDC.apply_bit_flips(hv, self.ber)
+            dists.append(HDC.dist(query, hv))
+        return np.array(dists)
 
     def all_keys(self):
         return list(self.item_mem.keys())
@@ -66,10 +78,12 @@ class HDItemMem:
         return list(self.item_mem.values())
 
     def wta(self, query):
-        raise Exception("winner-take-all querying")
+        dists = self.distance(query)
+        return self.all_keys()[np.argmin(dists)]
 
     def matches(self, query, threshold=0.49):
-        raise Exception("threshold-based querying")
+        dists = self.distance(query)
+        return [key for key, d in zip(self.all_keys(), dists) if d < threshold]
 
 
 # a codebook is simply an item memory that always creates a random hypervector
@@ -84,11 +98,21 @@ class HDCodebook(HDItemMem):
 
 
 def make_letter_hvs():
-    raise Exception("return a codebook of letter hypervectors")
+    # generate random bitstreams (Hypervectors) for a~z
+    letter_cb = HDCodebook("letters")
+    for letter in string.ascii_lowercase:
+        letter_cb.add(letter)
+    return letter_cb
 
 
 def make_word(letter_codebook, word):
-    raise Exception("make a word using the letter codebook")
+    # permute each letter and then bundle them together (order matters)
+    letter_hvs = []
+    for position, letter in enumerate(word):
+        letter_hv = letter_codebook.get(letter)
+        letter_hvs.append(HDC.permute(letter_hv, position))
+        # letter_hvs.append(letter_hv)
+    return HDC.bundle(letter_hvs)
 
 
 def monte_carlo(fxn, trials):
@@ -113,14 +137,19 @@ def plot_dist_distributions(key1, dist1, key2, dist2):
 
 def study_distributions():
     def gen_codebook_and_words(w1, w2, prob_error=0.0):
-        raise Exception("encode words and compute distance")
+        letter_cb = make_letter_hvs()
+        hv1 = make_word(letter_cb, w1)
+        hv2 = make_word(letter_cb, w2)
+        hv1 = HDC.apply_bit_flips(hv1, prob_error)
+        return HDC.dist(hv1, hv2)
 
     trials = 1000
-    d1 = monte_carlo(lambda: gen_codebook_and_words("fox", "box"), trials)
-    d2 = monte_carlo(lambda: gen_codebook_and_words("fox", "car"), trials)
-    plot_dist_distributions("box", d1, "car", d2)
+    # d1 = monte_carlo(lambda: gen_codebook_and_words("fox", "box"), trials)
+    # d2 = monte_carlo(lambda: gen_codebook_and_words("fox", "car"), trials)
+    # plot_dist_distributions("box", d1, "car", d2)
 
-    perr = 0.10
+    # for perr in [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45]:
+    perr = 0.1
     d1 = monte_carlo(lambda: gen_codebook_and_words("fox", "box", prob_error=perr), trials)
     d2 = monte_carlo(lambda: gen_codebook_and_words("fox", "car", prob_error=perr), trials)
     plot_dist_distributions("box", d1, "car", d2)
