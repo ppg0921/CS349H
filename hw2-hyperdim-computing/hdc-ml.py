@@ -155,6 +155,27 @@ def test_size_sweep(sizes=(10000, 5000, 3000, 2000, 1500, 1000, 800, 500), runs=
     return results
 
 
+def test_ber_sweep(bers=(0.0, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5), runs=10):
+    # bit flips are only applied during inference: train without errors, then set the
+    # item memory's bit flip probability before classifying the test set
+    accs = {ber: [] for ber in bers}
+    for _ in tqdm.tqdm(range(runs), desc="runs"):
+        train_data, test_data, classifier = initialize(2000)
+        classifier.train(train_data)
+        # encode the test images once and reuse them for every error rate
+        test_hvs = [(classifier.encode_image(image), category) for image, category in test_data]
+        for ber in bers:
+            classifier.classifier.ber = ber
+            correct = sum(classifier.classifier.wta(hv) == category for hv, category in test_hvs)
+            accs[ber].append(float(correct) / len(test_hvs))
+
+    results = {}
+    for ber in bers:
+        results[ber] = (np.mean(accs[ber]), np.std(accs[ber]))
+        print("ber=%.2f: accuracy = %.4f +/- %.4f" % (ber, results[ber][0], results[ber][1]))
+    return results
+
+
 def test_generative_model():
     train_data, test_data, classifier = initialize(1000)
     print("======= building generative model =====")
