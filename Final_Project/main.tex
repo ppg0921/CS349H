@@ -1,0 +1,414 @@
+%%
+%% This is file `acmsmall-submission.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% samples.dtx  (with options: `all,acmsmall,submission')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from acmsmall-submission.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file samples.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+%%
+%%
+%% Commands for TeXCount
+%TC:macro \cite [option:text,text]
+%TC:macro \citep [option:text,text]
+%TC:macro \citet [option:text,text]
+%TC:envir table 0 1
+%TC:envir table* 0 1
+%TC:envir tabular [ignore] word
+%TC:envir displaymath 0 word
+%TC:envir math 0 word
+%TC:envir comment 0 0
+%%
+%% The first command in your LaTeX source must be the \documentclass
+%% command.
+%%
+%% For submission and review of your manuscript please change the
+%% command to \documentclass[manuscript, screen, review]{acmart}.
+%%
+%% When submitting camera ready or to TAPS, please change the command
+%% to \documentclass[sigconf]{acmart} or whichever template is required
+%% for your publication.
+%%
+%%
+\documentclass[acmsmall,screen,nonacm]{acmart}
+%%
+%% \BibTeX command to typeset BibTeX logo in the docs
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    Bib\TeX}}}
+
+\settopmatter{printacmref=false}
+
+%%
+%% For managing citations, it is recommended to use bibliography
+%% files in BibTeX format.
+%%
+%% You can then either use BibTeX with the ACM-Reference-Format style,
+%% or BibLaTeX with the acmnumeric or acmauthoryear sytles, that include
+%% support for advanced citation of software artefact from the
+%% biblatex-software package, also separately available on CTAN.
+%%
+%% Look at the sample-*-biblatex.tex files for templates showcasing
+%% the biblatex styles.
+%%
+%%
+%% The majority of ACM publications use numbered citations and
+%% references.  The command \citestyle{authoryear} switches to the
+%% "author year" style.
+%%
+%% If you are preparing content for an event
+%% sponsored by ACM SIGGRAPH, you must use the "author year" style of
+%% citations and references.
+%% Uncommenting
+%% the next command will enable that style.
+%%\citestyle{acmauthoryear}
+
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\graphicspath{{results/mapper/}{figures/}}
+
+\newcommand{\mohm}{\,m$\Omega$}
+\newcommand{\Aref}{A_{\mathrm{ref},k}}
+\newcommand{\Ahw}{A_{\mathrm{HW},k}}
+
+
+%%
+%% end of the preamble, start of the body of the document source.
+\begin{document}
+
+%%
+%% The "title" command has an optional parameter,
+%% allowing the author to define a "short title" to be used in page headers.
+\title{Research Project -- Accuracy-Constrained Mapping and Scheduling for ReRAM Inference with Shared Read Supplies}
+
+\author{Chun-Yun Cheng}
+\email{chunyunc@stanford.edu}
+\affiliation{%
+  \institution{Stanford University}
+  \city{Stanford}
+  \state{CA}
+  \country{USA}
+}
+
+\maketitle
+
+%% ---------------------------------------------------------------------------
+\section{Introduction}
+
+Neural network inference on edge devices must operate within tight latency and energy budgets.
+Moving weights between memory and processing units contributes to both costs.
+Analog compute-in-memory (CIM) reduces data movement by performing matrix--vector multiplications directly in memory arrays~\cite{ISAAC}.
+In a current-mode resistive random-access memory (ReRAM) crossbar, each cell stores a conductance $G_{ij}$ that encodes a weight.
+The input value for row $i$ is represented by a voltage $V_i$ relative to the column reference.
+By Ohm's law, cell $(i,j)$ contributes a current $V_i G_{ij}$.
+These currents add along column $j$, giving the ideal output current
+\begin{equation}
+  I_j = \sum_{i=1}^{N} V_i G_{ij},
+\end{equation}
+where $N$ is the number of input rows.
+An analog-to-digital converter (ADC) digitizes the result.
+A drop in the voltage applied to a row changes its contribution to the column sum, which introduces computation error.
+When a weight matrix exceeds the capacity of one array, it is split into blocks.
+Executing the blocks concurrently can reduce inference latency.
+
+However, concurrent reads can also affect computation accuracy.
+When several arrays draw current through a shared read-voltage supply path, the resulting voltage drop changes the signals applied to each array.
+This effect adds to errors within each array, such as programming error and voltage drops along its resistive wires.
+NeuRRAM~\cite{NeurRRAM} reports higher matrix--vector multiplication error when multiple cores operate concurrently than when they operate sequentially, and identifies voltage drop along a shared supply path as one contributor.
+The resulting error depends on which arrays operate together, the current each draws, and the supply paths they share.
+
+Prior work addresses different parts of this problem.
+PIMCOMP~\cite{PIMCOMP} maps and schedules computations on crossbar accelerators to improve latency or throughput.
+CrossSim~\cite{CrossSim} simulates how array-level nonidealities affect inference accuracy.
+LionHeart~\cite{LionHeart} uses an accuracy constraint to select which layers execute on analog hardware, and Manley et al.~\cite{PDN2025} study how power-delivery network design affects inference accuracy.
+None of them uses the supply network of a fixed accelerator to decide where to place matrix blocks and which reads to run in parallel.
+In this project, we build a simulator that connects CrossSim arrays through a resistive supply network, and a mapper that uses it to find the fastest mapping within an accuracy-loss budget.
+On a 4-bit image classifier with four supply topologies, the mapper meets the budget in 51 of 54 settings, while each baseline meets it in 33.
+Its latency is a median 0.77$\times$ that of the stronger baseline.
+
+%% ---------------------------------------------------------------------------
+\section{Problem Statement}
+
+Given a quantized neural network, a ReRAM accelerator with a known read-voltage supply topology, and an accuracy-loss budget $\epsilon$, the goal is to minimize single-inference latency.
+A mapping has three parts.
+The \emph{rows per read} $r$ sets how many of a block's rows are enabled in one read; fewer rows draw less current but need more reads.
+The \emph{placement} $p$ assigns each matrix block to a physical array.
+The \emph{schedule} $s$ determines when each array read occurs and which reads overlap.
+Feasible mappings must respect array capacity and the dependencies between computations.
+
+We evaluate mappings in simulation.
+A \emph{simulated chip} is the same hardware with its own random programming error.
+Because this error differs between chips, we compare each chip with itself.
+Let $\Aref$ be the accuracy of chip $k$ with no supply resistance, reading all 128 rows of each array at once.
+Let $\Ahw(r,p,s)$ be its accuracy with the supply and mapping $(r,p,s)$, both in percent.
+Over a set $K$ of search chips, the problem is
+\begin{equation}
+  \min_{(r,p,s)\in\mathcal{F}} T(r,p,s)
+  \quad\text{subject to}\quad
+  \max_{k\in K}\bigl(\Aref - \Ahw(r,p,s)\bigr) \le \epsilon,
+  \label{eq:problem}
+\end{equation}
+where $T$ is the estimated latency, $\mathcal{F}$ the set of feasible mappings, and $\Aref - \Ahw$ the \emph{supply loss}.
+
+Our proposal measured the loss against the software accuracy $A_{\mathrm{SW}}$ instead.
+We changed this because
+% for two reasons.
+% First, even with no supply drop, the simulated chips are already 2.1--2.4\,pp below $A_{\mathrm{SW}}$, mostly because of programming error.
+% This gap is larger than every budget we test. Second, 
+a chip's no-drop gap to $A_{\mathrm{SW}}$ is the same for every mapping, so it does not tell mappings apart.
+We take the worst of several chips because a mapping is chosen once but must work on chips with different programming errors.
+Solving this problem tells us how much of the parallelism lost to the shared supply a supply-aware mapper can recover, and whether its mappings still meet the budget on chips that the search never used.
+
+%% ---------------------------------------------------------------------------
+\section{Technical Approach}
+
+We divide the approach into two parts, which are evaluation and search.
+The evaluator simulates a mapping and returns its accuracy and latency.
+The search ranks candidate mappings with a fast estimate of the supply error and uses the evaluator to keep the fastest one that satisfies Eq.~\eqref{eq:problem}.
+
+\subsection{Hardware and Workload Model}
+
+\noindent\textbf{Workload.}
+We use a multilayer perceptron (784--128--10) trained with quantization-aware training on Fashion-MNIST~\cite{FashionMNIST}, with 4-bit weights, inputs, and activations.
+On $128\times128$ arrays, layer 0 is split into 7 row blocks and layer 1 fits in one block, so 8 blocks are placed on 16 arrays.
+
+\noindent\textbf{Read path.}
+Inputs are applied bit-serially, one bit plane per read. A row is driven at $V_{\mathrm{read}}=0.2$\,V if its bit is 1 and at 0\,V otherwise.
+The digitized partial sums are then shift-added with weight $2^b$ for bit $b$.
+Each output has an 8-bit ADC with a fixed reference per block.
+Each weight $w$ is stored in one cell with the digital-offset encoding $G = G_{\min} + (w+7)\,\Delta G$, so every cell carries an offset.
+The offset term $c\sum_r x_r$ is computed digitally from the input bits and subtracted after the ADC.
+If the supply scales a read's input swing by $\alpha$, the result becomes
+\begin{equation}
+  \alpha(\sum_r x_r w_r+c\sum_r x_r)-c\sum_r x_r=\alpha\sum_r x_r w_r - (1-\alpha)\,c\sum_r x_r,
+  \label{eq:offset}
+\end{equation}
+so the drop scales the offset as well as the signal.
+The array computes the signal plus the offset, $\sum x(w+c)$, which is about 10$\times$ larger than the signal $\sum x w$ (RMS 358 vs.\ 37 weight units for the most significant bit plane of a layer-0 block).
+A 1\% drop therefore causes about a 10\% error in the signal.
+As controls, we also run differential column pairs ($G^+ - G^-$) and a unit-column encoding, in which a uniform drop only scales the result.
+
+\noindent\textbf{Within-array errors.}
+Each block is simulated in CrossSim~\cite{CrossSim} with a programming-error model fitted to NeuRRAM and 1\,$\Omega$ wire segments.
+Each simulated chip uses a different random seed for the programming error.
+Wire resistance alone first cost digital offset 79\,pp, so we pre-distort the programmed conductances so that each array, including its wires, computes the ideal matrix~\cite{IRDropCompensation,DPE}.
+
+\subsection{Evaluating a Mapping}
+
+\noindent\textbf{Supply drop.}
+The supply topology is a tree of resistors given in a JSON file.
+For each read slot $t$, we estimate the current $\hat I_j(t)$ of each active array from its input bits and programmed conductances, and compute the voltage at array $i$ as
+\begin{equation}
+  V_i(t) = V_{\mathrm{nom}} - \sum_{j\in\mathcal{S}_t} R_{ij}\,\hat I_j(t),
+  \label{eq:rail}
+\end{equation}
+where $\mathcal{S}_t$ is the set of arrays active in slot $t$ and $R_{ij}$ is the resistance shared by the paths from arrays $i$ and $j$ to the source.
+The evaluator solves the resistor network exactly, while the search uses Eq.~\eqref{eq:rail} directly.
+Each array's input swing is scaled by $\alpha_i = V_i/V_{\mathrm{nom}}$, and the ADC reference stays fixed.
+
+\noindent\textbf{Effective matrices.}
+CrossSim's wire model is an iterative circuit solve, which is too slow for a search.
+Because a programmed array is a linear circuit, its output is $y = M_{\mathrm{eff}}\,x$ for one fixed matrix $M_{\mathrm{eff}}$.
+We extract $M_{\mathrm{eff}}$ once per block and chip from 128 unit-vector reads, and then evaluate every read as $\alpha\,M_{\mathrm{eff}}\,x$.
+This is exact as long as the array is linear.
+
+\noindent\textbf{Latency.}
+A read slot takes 100\,ns, each partial-sum addition 5\,ns, and the output stage 10\,ns.
+With 128 rows per read, full overlap (8 bit-plane slots) takes 860\,ns and a sequential schedule 3230\,ns.
+
+\subsection{Searching for a Mapping}
+
+\noindent\textbf{Rail score.}
+We rank candidate moves without simulation, using a score computed from nominal currents.
+For read $j$ in slot $t$, let $p_j$ be its array, $b_j$ its bit plane, and $I_j$ its current on the search images.
+The score of the slot is
+\begin{equation}
+  \mathrm{score}(t) = \sum_{j\in\mathcal{S}_t} \frac{2^{b_j}}{15}\,
+  \mathbb{E}\Bigl[I_j \cdot \frac{1}{V_{\mathrm{nom}}}\sum_{k\in\mathcal{S}_t} R_{p_j p_k} I_k\Bigr].
+  \label{eq:score}
+\end{equation}
+Under digital offset, a read's error is roughly its fractional drop times its analog output.
+That output is proportional to $I_j$, and the shift-add weights it by $2^{b_j}$.
+
+\noindent\textbf{Search procedure} (Algorithm~\ref{alg:search}).
+The placement step moves or swaps blocks while the score of the fully overlapped schedule decreases.
+This spreads concurrent reads over supply branches.
+The bit-plane step can stagger blocks so that their most significant planes do not share a slot.
+Serialization then moves one read at a time to the slot where it adds the least score.
+A cleanup pass finally undoes added slots that turn out not to be needed.
+
+\begin{algorithm}[t]
+\caption{Mapping search over search chips $K$ with budget $\epsilon$}
+\label{alg:search}
+\small
+\begin{algorithmic}[1]
+\For{rows per read $r \in \{128, 64, 32\}$, in order of fully overlapped latency}
+  \State \textbf{if} the fully overlapped latency at $r$ $\ge$ the best feasible latency found \textbf{then} stop
+  \State $p \gets$ block $i$ on array $i$; hill-climb $p$ on the total rail score (move or swap blocks)
+  \State $s \gets$ fully overlapped schedule; keep the better of aligned and staggered bit planes (simulated)
+  \State \textbf{if} the sequential schedule misses $\epsilon$ \textbf{then} continue \Comment{no schedule can meet it}
+  \While{the worst supply loss over $K$ of $(r,p,s)$ exceeds $\epsilon$}
+    \State move the read with the largest score reduction to the slot where it adds the least (or a new slot)
+  \EndWhile
+  \State for each added slot, newest first: merge its reads back if $\epsilon$ still holds
+  \State record $(r,p,s)$ if it is the fastest feasible mapping so far
+\EndFor
+\State \Return the fastest feasible mapping, or \emph{infeasible}
+\end{algorithmic}
+\end{algorithm}
+
+\noindent\textbf{Splitting blocks across arrays.}
+Our proposal also considered splitting a block over more arrays (64 or 32 rows per array).
+This only helps when the extra arrays sit on otherwise idle wires, so we evaluate it as a separate variant (Section~\ref{sec:split}).
+
+%% ---------------------------------------------------------------------------
+\section{Evaluation}
+
+\subsection{Experimental Setup}
+
+\noindent\textbf{Inputs and simulated chips.}
+We split the 10{,}000 Fashion-MNIST test images into a search set (the first 5000) and a test set (the other 5000).
+The search makes every decision on the search set, and each chosen mapping is then evaluated once on the test set.
+We simulate five chips. Chips 0--2 are the search chips ($K$ in Eq.~\eqref{eq:problem}). Chips 3 and 4 are held out.
+The measured supply loss is noisy, because only the few images whose prediction changes count.
+With 5000 images, its standard error near the budget is about 0.22\,pp, so smaller differences are within noise.
+The classifier is small enough to search many settings, and its layer 0 spans 7 arrays, so the scheduler has a real choice of which reads to overlap.
+
+\noindent\textbf{Topologies.}
+All four topologies have 16 arrays.
+In \emph{4x4}, a shared trunk of resistance $r_0$ feeds 4 branches of resistance $r_0$, and each branch has 4 arrays spaced $r_0/4$ apart.
+\emph{2x8} is the same with 2 branches of 8 arrays.
+\emph{4 independent branches} removes the shared trunk from 4x4, and \emph{16 independent supplies} gives every array its own feed of $r_0$.
+We sweep $r_0 \in \{1, 3, 10, 30\}$\mohm, plus 100\mohm\ for the independent ones, and budgets $\epsilon \in \{0.5, 1, 2\}$\,pp.
+This gives 54 settings per encoding.
+
+\noindent\textbf{Baselines and metrics.}
+Both baselines keep block $i$ on array $i$ and read all 128 rows at once.
+\emph{Cap sweep}, the baseline from our proposal, allows at most $k$ concurrent reads and keeps the fastest $k$ that meets the budget.
+\emph{Serialize only} runs lines 4--9 of Algorithm~\ref{alg:search} without the placement search or fewer rows per read.
+We report the single-inference latency, whether a feasible mapping is found, and the test-set supply loss on every chip.
+
+\subsection{Model Checks and Encodings}
+
+Before comparing methods, we check the simulator and find which encodings the supply affects.
+
+\noindent\textbf{Simulator checks.}
+To check the supply model, we compare it with SPICE.
+The exact solve matches ngspice to within $1.3\times10^{-13}$\,V, and below a 1.5\% drop the first-order estimate of Eq.~\eqref{eq:rail} is within 1--3\% of it.
+To check the effective matrices, we compare them with direct CrossSim reads, which they match to within $1.1\times10^{-9}$ of full scale.
+100 unit tests cover these checks.
+
+\noindent\textbf{Encodings.}
+To see which encodings need a supply-aware mapper, we run all three.
+Every method runs both controls fully overlapped in all 54 settings, with test losses of at most 0.30 and 0.56\,pp.
+Only digital offset loses accuracy to the shared supply, so the rest of this section uses it.
+
+\subsection{Latency within the Budget}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{paper_latency.png}
+  \caption{Single-inference latency of each method at each supply-loss budget (digital offset, worst of search chips 0--2). An $\times$ marks a setting where the method finds no mapping that meets the budget.}
+  \Description{A grid of 12 line plots, one row per budget and one column per topology, showing latency against feed resistance for the two baselines and the full mapper.}
+  \label{fig:latency}
+\end{figure}
+
+Figure~\ref{fig:latency} shows the latency of each method.
+As $r_0$ grows, the baselines become infeasible first.
+The full mapper finds a feasible mapping in 51 of the 54 settings, while each baseline finds one in 33.
+Where a baseline needs more than full overlap, the full mapper's latency is a median 0.77$\times$ that of serialize only (range 0.51--0.92) and 0.40$\times$ that of cap sweep (0.29--0.70).
+It is never slower than a baseline in any encoding.
+
+On the shared-trunk topologies, the placement search spreads concurrent reads over branches, so serialization needs fewer slots.
+On 16 independent supplies, each array's drop comes only from its own feed, so only reading fewer rows at a time helps, and the baselines cannot do that.
+On average, a run simulates 15.6 mappings, each on three chips, and takes 54\,s.
+
+\subsection{Generalization to Test Inputs and Chips}
+
+Of the 441 runs that found a feasible mapping, only 3 exceed the budget on the test set of any chip.
+All 3 are at the 0.5\,pp budget and exceed it by at most 0.08\,pp, less than one standard error of their measurements (0.18--0.21\,pp).
+Table~\ref{tab:transfer} shows how the search design affects the held-out chips.
+A search on chip 0 alone failed in 17 of 18 cases.
+The drop changes the logits equally on every chip, but chip 0's programming errors happen to leave more borderline images for the drop to fix (184 of 8000, against 117 and 112).
+The search therefore exploited that chip's errors.
+
+\begin{table}[t]
+  \caption{Mappings that exceed the budget on a simulated chip that the search never used (digital offset, full mapper, settings that need more than full overlap).}
+  \label{tab:transfer}
+  \small
+  \begin{tabular}{llccr}
+    \toprule
+    Search chips & Images (search / test) & Rows per array & Unseen chips & Over budget \\
+    \midrule
+    chip 0 & 2000 / 8000 & 128, 64, 32 & 1, 2 & 17 of 18 (94\%) \\
+    worst of 0--2 & 2000 / 8000 & 128, 64, 32 & 3, 4 & 6 of 23 (26\%) \\
+    worst of 0--2 & 5000 / 5000 & 128, 64, 32 & 3, 4 & 5 of 24 (21\%) \\
+    \textbf{worst of 0--2} & \textbf{5000 / 5000} & \textbf{128} & \textbf{3, 4} & \textbf{1 of 24 (4\%)} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Across-Array Block Splitting: A Negative Result}
+\label{sec:split}
+
+When splits across arrays are allowed, the mapper chooses 64 rows per array in 4 settings at the 2\,pp budget.
+These mappings are faster (3255 to 1690\,ns on 16 independent supplies at 100\mohm), but all 4 exceed the budget on held-out chip 3, by 2.3--3.6\,pp.
+The cause is the programming error, not the supply.
+A 64-row layout writes the weights to different cells, so it gets a new random programming error that the 128-row reference does not have.
+Even with no supply drop, it classifies 8--10\% of the test images differently from the reference, and its no-drop loss ranges from $-0.5$ to $+3.2$\,pp across the five chips.
+Three search chips therefore cannot predict a fourth, so the main comparison keeps 128 rows per array.
+
+%% ---------------------------------------------------------------------------
+\section{Discussion and Future Work}
+
+\noindent\textbf{Circuit model assumptions.}
+The model assumes that the DAC output swing follows the local supply voltage, that the ADC reference stays fixed, and that the supply settles within each read.
+Read noise, nonlinear cell I--V, drift, and switching transients are not modeled.
+
+\noindent\textbf{Statistical resolution.}
+Differences below about 0.2\,pp are not meaningful.
+The maximum over three noisy chips is also biased upward, which costs latency when the drop is small.
+
+\noindent\textbf{Chip variation.}
+A fabricated chip would need its coupling resistances $R_{ij}$ from layout extraction or measurement.
+Choosing the mapping after programming, from measurements of the actual chip, would allow splits across arrays.
+
+\noindent\textbf{Scope.}
+The search is greedy, the workload is small, and the latency model leaves out memory traffic, interconnect contention, energy, and pipelining.
+Future work includes larger networks such as CNNs, transient simulation of the shared supply, and co-design of the supply topology with the mapping~\cite{PDN2025}.
+
+%% ---------------------------------------------------------------------------
+\section{AI Disclosure}
+
+AI drafted parts of the proposal from my research survey and my description of the method, and I revised them.
+For the project, an AI coding assistant (Claude Code) helped implement the simulator, the mapper, and the experiment scripts, and ran the experiments under my direction.
+AI also drafted this report from the results, and I reviewed and revised it.
+
+%%
+%% The next two lines define the bibliography style to be used, and
+%% the bibliography file.
+\bibliographystyle{unsrtnat}
+\bibliography{sample-base}
+
+
+%%
+
+
+\end{document}
+\endinput
+%%
+%% End of file `acmsmall-submission.tex'.

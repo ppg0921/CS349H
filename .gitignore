@@ -1,1 +1,6 @@
 **/__pycache__/**
+*.csv
+*.json*
+*.json
+*.png
+*.npy
