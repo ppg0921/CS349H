@@ -1,0 +1,29 @@
+---- part a: effect of length on stochastic computation ---
+ref=0.460000
+mean=0.458550
+std=0.158433
+ref=0.460000
+mean=0.460202
+std=0.050563
+ref=0.460000
+mean=0.460343
+std=0.015721
+---- part x: effect of bit flips ---
+ref=0.460000
+mean=0.459994
+std=0.015633
+---- part x: effect of bit shifts ---
+ref=0.460000
+mean=0.460052
+std=0.015695
+---- part y: apply static analysis ---
+Traceback (most recent call last):
+  File "/home/betty/Stanford/CS349H/cs349h-292Y-microassignments-students/hw1-stoch-compute/stochastic.py", line 224, in <module>
+    PART_Y_test_analysis()
+  File "/home/betty/Stanford/CS349H/cs349h-292Y-microassignments-students/hw1-stoch-compute/stochastic.py", line 170, in PART_Y_test_analysis
+    N_optimal = PART_Y_analyze_wxb_function(precs)
+  File "/home/betty/Stanford/CS349H/cs349h-292Y-microassignments-students/hw1-stoch-compute/stochastic.py", line 143, in PART_Y_analyze_wxb_function
+    w_prec = analysis.stoch_var(precs["w"])
+  File "/home/betty/Stanford/CS349H/cs349h-292Y-microassignments-students/hw1-stoch-compute/stochastic.py", line 85, in stoch_var
+    raise Exception("update static analysis -- the expression contains a variable with precision <prec>.")
+Exception: update static analysis -- the expression contains a variable with precision <prec>.

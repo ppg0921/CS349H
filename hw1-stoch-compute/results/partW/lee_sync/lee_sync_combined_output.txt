@@ -1,0 +1,5 @@
+
+==== C3: shift + flip errors, edge maps (L=256), PSNR (dB) ====
+errors                             no fix       sync D=1       sync D=4   our detector
+shift 0.001 + flip 0.01             16.05          31.56          33.79          26.01
+shift 0.01 + flip 0.01               8.82          30.43          33.60          17.67

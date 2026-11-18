@@ -20,11 +20,8 @@ class PosStochasticComputing:
     def apply_bitshift(cls, bitstream):
         if not PosStochasticComputing.APPLY_SHIFTS:
             return bitstream
-
-        # a random draw per index decides where shift errors occur (at most one shift per index)
         n = len(bitstream)
         error = np.random.uniform(size=n) < PosStochasticComputing.SHIFT_PROB
-        # duplicate the bit at each error index, then drop the tail to keep the length
         repeats = np.where(error, 2, 1)
         return np.repeat(bitstream, repeats)[:n]
 
@@ -32,57 +29,43 @@ class PosStochasticComputing:
     def apply_bitflip(self, bitstream):
         if not PosStochasticComputing.APPLY_FLIPS:
             return bitstream
-
-        # a random draw per index decides where flip errors occur; flip those bits only
         error = np.random.uniform(size=len(bitstream)) < PosStochasticComputing.FLIP_PROB
-        return np.bitwise_xor(bitstream, error.astype(np.uint8))
-
+        flipped_bits = np.bitwise_xor(bitstream, error.astype(np.uint8))
+        return flipped_bits
 
 
     @classmethod
     def to_stoch(cls, prob, nbits):
         assert(prob <= 1.0 and prob >= 0.0)
-        # each bit is 1 if a uniform random draw in [0,1) falls below prob
         bitstream = (np.random.uniform(size=nbits) < prob).astype(np.uint8)
-        # storage error on the generated bitstream
         return cls.apply_bitflip(bitstream)
 
     @classmethod
     def stoch_add(cls, bitstream, bitstream2):
         assert(len(bitstream) == len(bitstream2))
-        # timing error: the second input lags behind the first
         bitstream2 = cls.apply_bitshift(bitstream2)
-        # scaled addition (MUX): select bit from bitstream with prob 0.5, else from bitstream2
         select = np.random.uniform(size=len(bitstream)) < 0.5
         result = np.where(select, bitstream, bitstream2).astype(np.uint8)
-        # computation error on the result
         return cls.apply_bitflip(result)
 
     @classmethod
     def stoch_mul(cls, bitstream, bitstream2):
         assert(len(bitstream) == len(bitstream2))
-        # timing error: the second input lags behind the first
         bitstream2 = cls.apply_bitshift(bitstream2)
-        # multiplication (AND gate)
         result = np.bitwise_and(bitstream, bitstream2)
-        # computation error on the result
         return cls.apply_bitflip(result)
 
     @classmethod
     def from_stoch(cls, result):
-        # value = (# of 1s) / (bitstream length)
-        return np.sum(result) / len(result)
+        return np.sum(result)/len(result)
 
 class StochasticComputingStaticAnalysis:
 
     def __init__(self):
-        # smallest bitstream length that satisfies every value seen so far
         self.size = 1
 
     def req_length(self, smallest_value):
-        # a length N is sufficient if N * smallest_value >= 1
-        # (subtract a small epsilon so float error, e.g. 1/0.0010000000000000002, doesn't round up)
-        return int(math.ceil(1.0 / smallest_value - 1e-9))
+        return int(math.ceil(1.0/smallest_value))
 
     def update_size(self, prec):
         self.size = max(self.size, self.req_length(prec))
@@ -94,14 +77,12 @@ class StochasticComputingStaticAnalysis:
 
 
     def stoch_add(self, prec1, prec2):
-        # scaled addition 1/2*(a+b): smallest result is 1/2*(prec1+prec2) >= min(prec1, prec2)
-        result_prec = 0.5 * (prec1 + prec2)
+        result_prec = 0.5*(prec1+prec2)
         self.update_size(result_prec)
         return result_prec
 
 
     def stoch_mul(self, prec1, prec2):
-        # multiplication a*b: smallest result is prec1*prec2
         result_prec = prec1 * prec2
         self.update_size(result_prec)
         return result_prec

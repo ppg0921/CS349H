@@ -1,0 +1,13 @@
+---- part a: effect of length on stochastic computation ---
+bitstream_len=10
+ref=0.460000
+mean=0.457860
+std=0.156991
+bitstream_len=100
+ref=0.460000
+mean=0.460769
+std=0.049781
+bitstream_len=1000
+ref=0.460000
+mean=0.460091
+std=0.015855

@@ -1,0 +1,7 @@
+
+==== C4: error-free streams (L=256) ====
+method             PSNR     mean |err| edge px     mean |err| flat px
+no fix            61.28                0.00048                0.00000
+sync D=1          50.91                0.00384                0.00000
+sync D=4          46.91                0.00526                0.00000
+our detector      61.28                0.00048                0.00000

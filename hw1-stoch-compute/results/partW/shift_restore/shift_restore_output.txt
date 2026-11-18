@@ -1,0 +1,85 @@
+
+==== D1: single stream pairs, random r, L=1024, 4000 random (a, b) pairs, W=32 THETA=3 H=16 ====
+-- one shift in b
+   mean |XOR - |a-b||: no fix 0.0816 -> detector 0.0113
+   cycles with correct alignment: no fix 49.7% -> detector 84.7%
+   pairs with >=1 realignment: 78.3%, mean realignments/pair 0.788
+   detected: 78.3% of pairs; latency (cycles after the shift): median 27, 90th pct 167
+   undetected pairs: mean |a-b| = 0.581, mean min(a,b,1-a,1-b) = 0.043, their no-fix XOR error 0.0130
+-- bit flips only, p=0.001 (no shift)
+   mean |XOR - |a-b||: no fix 0.0084 -> detector 0.0084
+   cycles with correct alignment: no fix 100.0% -> detector 100.0%
+   pairs with >=1 realignment: 0.0%, mean realignments/pair 0.000
+-- bit flips only, p=0.01 (no shift)
+   mean |XOR - |a-b||: no fix 0.0135 -> detector 0.0139
+   cycles with correct alignment: no fix 100.0% -> detector 99.3%
+   pairs with >=1 realignment: 3.1%, mean realignments/pair 0.078
+-- bit flips only, p=0.05 (no shift)
+   mean |XOR - |a-b||: no fix 0.0482 -> detector 0.0639
+   cycles with correct alignment: no fix 100.0% -> detector 77.2%
+   pairs with >=1 realignment: 74.5%, mean realignments/pair 4.582
+-- one shift in b + bit flips p=0.001
+   mean |XOR - |a-b||: no fix 0.0821 -> detector 0.0118
+   cycles with correct alignment: no fix 49.7% -> detector 84.9%
+   pairs with >=1 realignment: 78.6%, mean realignments/pair 0.795
+-- one shift in b + bit flips p=0.01
+   mean |XOR - |a-b||: no fix 0.0861 -> detector 0.0178
+   cycles with correct alignment: no fix 49.7% -> detector 85.8%
+   pairs with >=1 realignment: 82.6%, mean realignments/pair 0.960
+
+==== D1: single stream pairs, vdc r, L=1024, 4000 random (a, b) pairs, W=32 THETA=3 H=16 ====
+-- one shift in b
+   mean |XOR - |a-b||: no fix 0.1422 -> detector 0.0114
+   cycles with correct alignment: no fix 49.8% -> detector 79.9%
+   pairs with >=1 realignment: 65.7%, mean realignments/pair 0.657
+   detected: 65.7% of pairs; latency (cycles after the shift): median 15, 90th pct 30
+   undetected pairs: mean |a-b| = 0.492, mean min(a,b,1-a,1-b) = 0.060, their no-fix XOR error 0.0193
+-- bit flips only, p=0.001 (no shift)
+   mean |XOR - |a-b||: no fix 0.0014 -> detector 0.0014
+   cycles with correct alignment: no fix 100.0% -> detector 100.0%
+   pairs with >=1 realignment: 0.0%, mean realignments/pair 0.000
+-- bit flips only, p=0.01 (no shift)
+   mean |XOR - |a-b||: no fix 0.0104 -> detector 0.0107
+   cycles with correct alignment: no fix 100.0% -> detector 99.2%
+   pairs with >=1 realignment: 2.5%, mean realignments/pair 0.041
+-- bit flips only, p=0.05 (no shift)
+   mean |XOR - |a-b||: no fix 0.0483 -> detector 0.0526
+   cycles with correct alignment: no fix 100.0% -> detector 77.0%
+   pairs with >=1 realignment: 53.1%, mean realignments/pair 2.066
+-- one shift in b + bit flips p=0.001
+   mean |XOR - |a-b||: no fix 0.1425 -> detector 0.0117
+   cycles with correct alignment: no fix 49.8% -> detector 80.4%
+   pairs with >=1 realignment: 67.4%, mean realignments/pair 0.674
+-- one shift in b + bit flips p=0.01
+   mean |XOR - |a-b||: no fix 0.1452 -> detector 0.0177
+   cycles with correct alignment: no fix 49.8% -> detector 81.9%
+   pairs with >=1 realignment: 76.0%, mean realignments/pair 0.784
+
+timeline example (a=0.7, b=0.3, shift at t=300): realigned at t=317
+
+==== D2: edge detection with shift errors (L=256, vdC r + base-3 select) ====
+no errors: PSNR 61.28 dB
+shift p                              0.0001    0.001    0.003     0.01     0.03
+no fix PSNR                           26.82    16.62    12.31     9.04     7.89
+detector PSNR                         46.84    35.50    28.48    19.76    12.61
+detector, no shifts at MUX input PSNR    47.22    35.54    28.52    19.77    12.58
+no fix aligned %                       98.7     88.3     69.7     36.1     13.0
+detector aligned %                     99.8     98.4     94.9     79.7     39.2
+detector, no shifts at MUX input aligned %     99.9     98.5     94.9     79.7     38.9
+
+==== D3: shifts + flips (L=256) ====
+errors                                       PSNR             aligned % realign/XOR
+shift 0, flip 0.001          no fix         45.04                 100.0       0.000
+                             detector       45.09                 100.0       0.000
+shift 0, flip 0.01           no fix         27.98                 100.0       0.000
+                             detector       27.93                 100.0       0.000
+shift 0, flip 0.03           no fix         19.21                 100.0       0.000
+                             detector       19.23                  99.9       0.009
+shift 0.001, flip 0.001      no fix         16.61                  88.2       0.000
+                             detector       34.08                  98.4       0.238
+shift 0.001, flip 0.01       no fix         16.13                  88.5       0.000
+                             detector       26.04                  98.4       0.236
+shift 0.01, flip 0.001       no fix          9.05                  36.1       0.000
+                             detector       19.48                  79.5       2.012
+shift 0.01, flip 0.01        no fix          8.85                  36.0       0.000
+                             detector       17.76                  79.6       2.013

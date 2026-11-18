@@ -1,0 +1,70 @@
+==== x = 0.1, ref = 1/2*(x*x+x) = 0.055000 ====
+-- save_rngs disabled (3 independent bitstreams)
+ref=0.055000
+mean=0.055028
+std=0.007188
+-- save_rngs enabled (1 reused bitstream)
+ref=0.055000
+mean=0.099903
+std=0.009510
+-- Q2: single (N+1)-bit bitstream, x AND (x delayed by 1 bit)
+ref=0.055000
+mean=0.055056
+std=0.007633
+
+==== x = 0.3, ref = 1/2*(x*x+x) = 0.195000 ====
+-- save_rngs disabled (3 independent bitstreams)
+ref=0.195000
+mean=0.194831
+std=0.012571
+-- save_rngs enabled (1 reused bitstream)
+ref=0.195000
+mean=0.300124
+std=0.014406
+-- Q2: single (N+1)-bit bitstream, x AND (x delayed by 1 bit)
+ref=0.195000
+mean=0.194865
+std=0.014133
+
+==== x = 0.5, ref = 1/2*(x*x+x) = 0.375000 ====
+-- save_rngs disabled (3 independent bitstreams)
+ref=0.375000
+mean=0.374994
+std=0.015079
+-- save_rngs enabled (1 reused bitstream)
+ref=0.375000
+mean=0.499978
+std=0.015606
+-- Q2: single (N+1)-bit bitstream, x AND (x delayed by 1 bit)
+ref=0.375000
+mean=0.374974
+std=0.018243
+
+==== x = 0.7, ref = 1/2*(x*x+x) = 0.595000 ====
+-- save_rngs disabled (3 independent bitstreams)
+ref=0.595000
+mean=0.595028
+std=0.015350
+-- save_rngs enabled (1 reused bitstream)
+ref=0.595000
+mean=0.700040
+std=0.014428
+-- Q2: single (N+1)-bit bitstream, x AND (x delayed by 1 bit)
+ref=0.595000
+mean=0.594914
+std=0.018782
+
+==== x = 0.9, ref = 1/2*(x*x+x) = 0.855000 ====
+-- save_rngs disabled (3 independent bitstreams)
+ref=0.855000
+mean=0.855017
+std=0.011148
+-- save_rngs enabled (1 reused bitstream)
+ref=0.855000
+mean=0.899897
+std=0.009513
+-- Q2: single (N+1)-bit bitstream, x AND (x delayed by 1 bit)
+ref=0.855000
+mean=0.854894
+std=0.013980
+

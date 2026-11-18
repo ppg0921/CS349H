@@ -1,0 +1,25 @@
+image: synthetic, 128x128, reference edge range [0.000, 0.565]
+
+==== E1: correlated vs. independent encoding (L=256, random numbers) ====
+shared r      : RMSE vs reference = 0.0066
+independent r : RMSE vs reference = 0.4245   (vs a+b-2ab prediction: 0.0301)
+
+==== E2: RMSE vs. bitstream length (mean of 5 runs) ====
+L                                16       32       64      128      256      512     1024     2048
+random r, random select      0.0259   0.0146   0.0115   0.0099   0.0052   0.0034   0.0031   0.0019
+vdC r, random select         0.0135   0.0098   0.0063   0.0042   0.0023   0.0017   0.0012   0.0008
+vdC r, Halton-3 select       0.0123   0.0080   0.0049   0.0030   0.0009   0.0006   0.0003   0.0002
+vdC r, same-seq select       0.0163   0.0134   0.0113   0.0103   0.0098   0.0097   0.0097   0.0097
+log-log slope of RMSE vs L (random-like: -0.5, low-discrepancy ideal: -1):
+  random r, random select    slope = -0.52
+  vdC r, random select       slope = -0.60
+  vdC r, Halton-3 select     slope = -0.90
+  vdC r, same-seq select     slope = -0.10
+
+==== E3: PSNR (dB) vs. per-bit error probability (SC: L=256, vdC r + Halton-3 select) ====
+error-free: SC PSNR = 61.28 dB, 8-bit binary PSNR = inf (exact)
+p                            0.0001    0.001     0.01     0.03      0.1
+8-bit binary, bit flips       43.26    34.38    24.86    19.72    13.78
+SC, bit flips (storage)       57.90    49.10    33.38    24.60    14.93
+SC, bit flips (all)           55.98    45.02    27.95    19.22    10.69
+SC, bit shifts                26.66    16.45     9.08     7.90     7.54

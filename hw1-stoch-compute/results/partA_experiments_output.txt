@@ -1,0 +1,16 @@
+---- Q2: smallest representable value in a 1000-bit stream = 1/1000 = 0.001000 ----
+mean=0.001003 std=0.001010
+P(stream has 0 ones -> value 0.000) = 0.3703
+P(stream has 1 ones -> value 0.001) = 0.3644
+P(stream has 2 ones -> value 0.002) = 0.1824
+P(stream has 3 ones -> value 0.003) = 0.0626
+P(stream has 4 ones -> value 0.004) = 0.0165
+P(value exactly 0.001) = 0.3644   (theory: 1000*0.001*0.999^999 = 0.3681)
+P(value == 0)          = 0.3703   (theory: 0.999^1000 = 0.3677)
+
+---- Q4: 0.1*0.1*0.1*0.1 = 1e-4 with N=1000, each constant a unique bitstream ----
+ref=0.000100
+mean=0.000094
+std=0.000309
+fraction of trials that return exactly 0: 0.9005   (theory: (1-1e-4)^1000 = 0.9048)
+possible outputs are only multiples of 1/1000; observed values: [np.float64(0.0), np.float64(0.001), np.float64(0.002), np.float64(0.003)]

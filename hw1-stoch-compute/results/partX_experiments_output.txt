@@ -1,0 +1,74 @@
+==== bit-flip error, per-bit probability 0.0001 ====
+analytic expected mean with flips = 0.460012
+-- bitstream_len=10
+ref=0.460000
+mean=0.460780
+std=0.156268
+-- bitstream_len=100
+ref=0.460000
+mean=0.460421
+std=0.049775
+-- bitstream_len=1000
+ref=0.460000
+mean=0.460112
+std=0.015866
+-- bitstream_len=10000
+ref=0.460000
+mean=0.460001
+std=0.004966
+
+==== bit-flip error, per-bit probability 0.1 ====
+analytic expected mean with flips = 0.471456
+-- bitstream_len=10
+ref=0.460000
+mean=0.473370
+std=0.158018
+-- bitstream_len=100
+ref=0.460000
+mean=0.471678
+std=0.050523
+-- bitstream_len=1000
+ref=0.460000
+mean=0.471851
+std=0.015811
+-- bitstream_len=10000
+ref=0.460000
+mean=0.471517
+std=0.004999
+
+==== bit-shift error, per-bit probability 0.0001 ====
+-- bitstream_len=10
+ref=0.460000
+mean=0.460570
+std=0.159142
+-- bitstream_len=100
+ref=0.460000
+mean=0.460005
+std=0.049646
+-- bitstream_len=1000
+ref=0.460000
+mean=0.460047
+std=0.015853
+-- bitstream_len=10000
+ref=0.460000
+mean=0.460024
+std=0.004963
+
+==== bit-shift error, per-bit probability 0.1 ====
+-- bitstream_len=10
+ref=0.460000
+mean=0.457510
+std=0.160759
+-- bitstream_len=100
+ref=0.460000
+mean=0.460408
+std=0.050944
+-- bitstream_len=1000
+ref=0.460000
+mean=0.459852
+std=0.015984
+-- bitstream_len=10000
+ref=0.460000
+mean=0.459949
+std=0.005039
+
