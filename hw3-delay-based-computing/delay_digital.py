@@ -27,24 +27,34 @@ def bin_to_delay(name,val,segments=10):
 def and_gate(circ,A,B):
     (Ap,An) = A
     (Bp,Bn) = B
-    Rp,Rn = None,None
-    raise NotImplementedError 
+    # a&b: both positive rails pulse; not(a&b) = not a | not b: either negative rail pulses
+    Rp = circ.add_gate(LastArrival())
+    Rn = circ.add_gate(FirstArrival())
+    circ.add_wire(Ap,Rp,"A")
+    circ.add_wire(Bp,Rp,"B")
+    circ.add_wire(An,Rn,"A")
+    circ.add_wire(Bn,Rn,"B")
     return (Rp,Rn)
     
 
 def or_gate(circ,A,B):
     (Ap,An) = A
     (Bp,Bn) = B
-    Rp,Rn = None,None
-    raise NotImplementedError 
+    # a|b: either positive rail pulses; not(a|b) = not a & not b: both negative rails pulse
+    Rp = circ.add_gate(FirstArrival())
+    Rn = circ.add_gate(LastArrival())
+    circ.add_wire(Ap,Rp,"A")
+    circ.add_wire(Bp,Rp,"B")
+    circ.add_wire(An,Rn,"A")
+    circ.add_wire(Bn,Rn,"B")
     return (Rp,Rn)
  
 
 
 def not_gate(circ,A):
     (Ap,An) = A
-    Rp,Rn = None,None
-    raise NotImplementedError 
+    # swap the positive and negative rails
+    Rp,Rn = An,Ap
     return (Rp,Rn)
 
 
