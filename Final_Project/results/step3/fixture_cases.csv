@@ -1,0 +1,7 @@
+case,read,array,slot,v_local_first_order_V,v_local_exact_V,v_local_spice_V,drop_first_order_mV,drop_spice_mV,i_col_first_order_uA,i_col_spice_uA,current_error_pct,adc_code_first_order,adc_code_exact,adc_code_spice,adc_code_nominal,within_0.8pct_limit
+sequential,0,0,0,0.199,0.199004975,0.199004975,1,0.995024876,99.5,99.5024876,0.5,796,796,796,800,True
+sequential,1,1,1,0.199,0.199004975,0.199004975,1,0.995024876,99.5,99.5024876,0.5,796,796,796,800,True
+concurrent_same_branch,0,0,0,0.198,0.198019802,0.198019802,2,1.98019802,99,99.009901,1,792,792,792,800,False
+concurrent_same_branch,1,1,0,0.198,0.198019802,0.198019802,2,1.98019802,99,99.009901,1,792,792,792,800,False
+concurrent_diff_branch,0,0,0,0.1988,0.198807157,0.198807157,1.2,1.19284294,99.4,99.4035785,0.6,795,795,795,800,True
+concurrent_diff_branch,1,2,0,0.1988,0.198807157,0.198807157,1.2,1.19284294,99.4,99.4035785,0.6,795,795,795,800,True

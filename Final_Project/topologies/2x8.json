@@ -1,0 +1,33 @@
+{
+  "name": "2x8",
+  "description": "Shared trunk feeding 2 branches of 8 arrays each. Resistances at r0 = 0.01 ohm; sweep with scale = r0 / 0.01.",
+  "v_read": 0.2,
+  "array": {
+    "rows": 128,
+    "cols": 128
+  },
+  "supplies": [
+    {
+      "name": "trunk",
+      "r": 0.01,
+      "children": [
+        {
+          "name": "b0",
+          "r": 0.01,
+          "chain": {
+            "n": 8,
+            "r_tap": 0.0025
+          }
+        },
+        {
+          "name": "b1",
+          "r": 0.01,
+          "chain": {
+            "n": 8,
+            "r_tap": 0.0025
+          }
+        }
+      ]
+    }
+  ]
+}

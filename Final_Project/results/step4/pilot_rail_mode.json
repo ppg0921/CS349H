@@ -1,0 +1,37 @@
+[
+ {
+  "r0_ohm": 0.003,
+  "loss_exact_pp": 1.0500000000000114,
+  "loss_first_order_pp": 1.1000000000000085,
+  "max_slot_mean_drop_exact_pct": 0.3191706825962571,
+  "max_slot_mean_drop_first_order_pct": 0.32042753585178446
+ },
+ {
+  "r0_ohm": 0.01,
+  "loss_exact_pp": 0.7500000000000142,
+  "loss_first_order_pp": 0.9500000000000028,
+  "max_slot_mean_drop_exact_pct": 1.054270307981252,
+  "max_slot_mean_drop_first_order_pct": 1.0680917861726182
+ },
+ {
+  "r0_ohm": 0.03,
+  "loss_exact_pp": 0.9500000000000028,
+  "loss_first_order_pp": 0.9000000000000057,
+  "max_slot_mean_drop_exact_pct": 3.0834186915320765,
+  "max_slot_mean_drop_first_order_pct": 3.204275358517857
+ },
+ {
+  "r0_ohm": 0.1,
+  "loss_exact_pp": 1.4000000000000057,
+  "loss_first_order_pp": 1.4000000000000057,
+  "max_slot_mean_drop_exact_pct": 9.458405810882732,
+  "max_slot_mean_drop_first_order_pct": 10.680917861726194
+ },
+ {
+  "r0_ohm": 0.3,
+  "loss_exact_pp": 2.700000000000003,
+  "loss_first_order_pp": 4.150000000000006,
+  "max_slot_mean_drop_exact_pct": 23.240905570242735,
+  "max_slot_mean_drop_first_order_pct": 32.04275358517858
+ }
+]

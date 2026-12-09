@@ -1,0 +1,43 @@
+{
+  "name": "4x4_independent",
+  "description": "The 4x4 branches with no shared trunk: 4 independent supplies, each tapping 4 arrays along one wire. Resistances at r0 = 0.01 ohm; sweep with scale = r0 / 0.01.",
+  "v_read": 0.2,
+  "array": {
+    "rows": 128,
+    "cols": 128
+  },
+  "supplies": [
+    {
+      "name": "b0",
+      "r": 0.01,
+      "chain": {
+        "n": 4,
+        "r_tap": 0.0025
+      }
+    },
+    {
+      "name": "b1",
+      "r": 0.01,
+      "chain": {
+        "n": 4,
+        "r_tap": 0.0025
+      }
+    },
+    {
+      "name": "b2",
+      "r": 0.01,
+      "chain": {
+        "n": 4,
+        "r_tap": 0.0025
+      }
+    },
+    {
+      "name": "b3",
+      "r": 0.01,
+      "chain": {
+        "n": 4,
+        "r_tap": 0.0025
+      }
+    }
+  ]
+}

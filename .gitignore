@@ -1,6 +1,30 @@
-**/__pycache__/**
-*.csv
-*.json*
-*.json
-*.png
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Datasets (downloaded by the scripts)
+**/data/
+*-ubyte
+*-ubyte.gz
+
+# Caches the code rebuilds (CrossSim effective matrices, pre-distortion solves)
+Final_Project/cache/
 *.npy
+
+# Editor and OS files
+.vscode/
+*.swp
+.DS_Store

@@ -1,0 +1,91 @@
+{
+  "name": "16_supplies",
+  "description": "Every array on its own supply (feed resistance r0). Resistances at r0 = 0.01 ohm; sweep with scale = r0 / 0.01.",
+  "v_read": 0.2,
+  "array": {
+    "rows": 128,
+    "cols": 128
+  },
+  "supplies": [
+    {
+      "name": "s0",
+      "r": 0.01,
+      "array": true
+    },
+    {
+      "name": "s1",
+      "r": 0.01,
+      "array": true
+    },
+    {
+      "name": "s2",
+      "r": 0.01,
+      "array": true
+    },
+    {
+      "name": "s3",
+      "r": 0.01,
+      "array": true
+    },
+    {
+      "name": "s4",
+      "r": 0.01,
+      "array": true
+    },
+    {
+      "name": "s5",
+      "r": 0.01,
+      "array": true
+    },
+    {
+      "name": "s6",
+      "r": 0.01,
+      "array": true
+    },
+    {
+      "name": "s7",
+      "r": 0.01,
+      "array": true
+    },
+    {
+      "name": "s8",
+      "r": 0.01,
+      "array": true
+    },
+    {
+      "name": "s9",
+      "r": 0.01,
+      "array": true
+    },
+    {
+      "name": "s10",
+      "r": 0.01,
+      "array": true
+    },
+    {
+      "name": "s11",
+      "r": 0.01,
+      "array": true
+    },
+    {
+      "name": "s12",
+      "r": 0.01,
+      "array": true
+    },
+    {
+      "name": "s13",
+      "r": 0.01,
+      "array": true
+    },
+    {
+      "name": "s14",
+      "r": 0.01,
+      "array": true
+    },
+    {
+      "name": "s15",
+      "r": 0.01,
+      "array": true
+    }
+  ]
+}

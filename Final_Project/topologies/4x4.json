@@ -1,0 +1,49 @@
+{
+  "name": "4x4",
+  "description": "Shared trunk feeding 4 branches; each branch taps 4 arrays along one wire. Resistances at r0 = 0.01 ohm (trunk = branch = r0, tap = r0/4); sweep with scale = r0 / 0.01.",
+  "v_read": 0.2,
+  "array": {
+    "rows": 128,
+    "cols": 128
+  },
+  "supplies": [
+    {
+      "name": "trunk",
+      "r": 0.01,
+      "children": [
+        {
+          "name": "b0",
+          "r": 0.01,
+          "chain": {
+            "n": 4,
+            "r_tap": 0.0025
+          }
+        },
+        {
+          "name": "b1",
+          "r": 0.01,
+          "chain": {
+            "n": 4,
+            "r_tap": 0.0025
+          }
+        },
+        {
+          "name": "b2",
+          "r": 0.01,
+          "chain": {
+            "n": 4,
+            "r_tap": 0.0025
+          }
+        },
+        {
+          "name": "b3",
+          "r": 0.01,
+          "chain": {
+            "n": 4,
+            "r_tap": 0.0025
+          }
+        }
+      ]
+    }
+  ]
+}
